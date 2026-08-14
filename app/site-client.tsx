@@ -22,6 +22,15 @@ export function SiteHeader() {
     return () => document.body.classList.remove("menu-lock");
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   const close = () => setOpen(false);
 
   return (
@@ -32,7 +41,6 @@ export function SiteHeader() {
       </a>
 
       <nav className="desktop-nav" aria-label="Primary navigation">
-        <a href="#home">Home</a>
         <a href="#services">Services</a>
         <a href="#work">Our Work</a>
         <a href="#about">About</a>
@@ -40,13 +48,18 @@ export function SiteHeader() {
       </nav>
 
       <a className="header-cta" href="#estimate">Get an estimate <span aria-hidden="true">↗</span></a>
-      <button className="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
         <span /><span />
       </button>
 
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        {["Home", "Services", "Our Work", "About", "Contact"].map((label) => (
-          <a key={label} href={`#${label.toLowerCase().replace(" ", "-").replace("our-work", "work")}`} onClick={close}>{label}<span>↗</span></a>
+      <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation">
+        {[
+          ["Services", "services"],
+          ["Our Work", "work"],
+          ["About", "about"],
+          ["Contact", "contact"],
+        ].map(([label, target]) => (
+          <a key={label} href={`#${target}`} onClick={close}>{label}<span>↗</span></a>
         ))}
         <div className="mobile-nav-contact">
           <a href={`tel:${phoneHref}`}>{phoneDisplay}</a>
@@ -63,9 +76,7 @@ type EstimateDetails = {
   name: string;
   phone: string;
   email: string;
-  year: string;
-  make: string;
-  model: string;
+  vehicle: string;
   damage: string;
 };
 
@@ -81,7 +92,7 @@ export function EstimateForm() {
       `Name: ${details.name}`,
       `Phone: ${details.phone}`,
       `Email: ${details.email}`,
-      `Vehicle: ${details.year} ${details.make} ${details.model}`,
+      `Vehicle: ${details.vehicle}`,
       `Damage: ${details.damage}`,
     ].join("\n");
     return `sms:${phoneHref}?body=${encodeURIComponent(body)}`;
@@ -93,8 +104,6 @@ export function EstimateForm() {
     setMessage("");
     const form = event.currentTarget;
     const data = new FormData(form);
-    const photo = data.get("photo") as File | null;
-
     if (!form.checkValidity()) {
       form.reportValidity();
       setStatus("error");
@@ -102,19 +111,11 @@ export function EstimateForm() {
       return;
     }
 
-    if (photo?.size && photo.size > 8 * 1024 * 1024) {
-      setStatus("error");
-      setMessage("Please choose a photo smaller than 8 MB.");
-      return;
-    }
-
     const nextDetails: EstimateDetails = {
       name: String(data.get("name") ?? ""),
       phone: String(data.get("phone") ?? ""),
       email: String(data.get("email") ?? ""),
-      year: String(data.get("year") ?? ""),
-      make: String(data.get("make") ?? ""),
-      model: String(data.get("model") ?? ""),
+      vehicle: String(data.get("vehicle") ?? ""),
       damage: String(data.get("damage") ?? ""),
     };
 
@@ -143,22 +144,17 @@ export function EstimateForm() {
   return (
     <form className="estimate-form" onSubmit={submit} noValidate>
       <div className="field-row">
-        <label>Name <span>*</span><input name="name" autoComplete="name" required /></label>
-        <label>Phone <span>*</span><input name="phone" type="tel" autoComplete="tel" required /></label>
+        <label><span>Name <b>*</b></span><input name="name" autoComplete="name" required /></label>
+        <label><span>Phone <b>*</b></span><input name="phone" type="tel" autoComplete="tel" required /></label>
       </div>
-      <label>Email <span>*</span><input name="email" type="email" autoComplete="email" required /></label>
-      <div className="field-row field-row-three">
-        <label>Vehicle year <span>*</span><input name="year" inputMode="numeric" pattern="[0-9]{4}" placeholder="2022" required /></label>
-        <label>Make <span>*</span><input name="make" placeholder="Toyota" required /></label>
-        <label>Model <span>*</span><input name="model" placeholder="Camry" required /></label>
-      </div>
-      <label>Brief description of damage <span>*</span><textarea name="damage" rows={4} placeholder="Tell us what happened and where the vehicle is damaged." required /></label>
-      <label className="file-field">Optional damage photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, or WebP · up to 8 MB</small></label>
+      <label><span>Email <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
+      <label><span>Vehicle <b>*</b></span><input name="vehicle" placeholder="Year, make, and model" required /></label>
+      <label><span>Damage description <b>*</b></span><textarea name="damage" rows={5} placeholder="Tell us what happened and where the vehicle is damaged." required /></label>
       {status === "error" && <p className="form-error" role="alert">{message}</p>}
       <button className="button button-primary form-submit" type="submit" disabled={status === "loading"}>
         {status === "loading" ? "Preparing request…" : "Request an estimate"}<span aria-hidden="true">↗</span>
       </button>
-      <p className="form-note">Submitting prepares a text-ready request. Nothing is sent until you choose to text or call CEN CAL.</p>
+      <p className="form-note">This prepares a text-ready request. Nothing is sent until you choose to text or call CEN CAL.</p>
     </form>
   );
 }
