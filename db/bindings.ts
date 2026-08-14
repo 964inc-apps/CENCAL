@@ -13,7 +13,7 @@ export interface R2Bucket {
   delete(keys: string | string[]): Promise<unknown>;
 }
 
-type SiteEnv = {
+export type SiteEnv = {
   DB?: D1Database;
   LEADS_BUCKET?: R2Bucket;
   INDEXNOW_KEY?: string;
@@ -21,16 +21,12 @@ type SiteEnv = {
   SITE_ORIGIN?: string;
 };
 
+declare global {
+  var __CENCAL_SITE_ENV__: SiteEnv | undefined;
+}
+
 export async function getSiteEnv(): Promise<SiteEnv> {
-  let cloudflareEnv: SiteEnv = {};
-  try {
-    const moduleName = "cloudflare:workers";
-    const workers = await import(moduleName);
-    cloudflareEnv = workers.env as unknown as SiteEnv;
-  } catch {
-    // Vercel and regular Node.js builds do not provide Cloudflare bindings.
-    // Runtime routes below handle absent D1/R2 bindings explicitly.
-  }
+  const cloudflareEnv = globalThis.__CENCAL_SITE_ENV__ ?? {};
 
   return {
     ...cloudflareEnv,

@@ -1,9 +1,15 @@
 /** Cloudflare Worker entry point for the CEN CAL Collision website. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import type { D1Database, R2Bucket, SiteEnv } from "../db/bindings";
 
 interface Env {
   ASSETS: Fetcher;
+  DB?: D1Database;
+  LEADS_BUCKET?: R2Bucket;
+  INDEXNOW_KEY?: string;
+  INDEXNOW_WEBHOOK_SECRET?: string;
+  SITE_ORIGIN?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -26,6 +32,7 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    globalThis.__CENCAL_SITE_ENV__ = env as SiteEnv;
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
