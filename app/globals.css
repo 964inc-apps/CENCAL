@@ -9,13 +9,13 @@
   --paper: #f2f2f2;
   --muted: #6e6e6e;
   --line: #d9d9d9;
-  --headline: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  --body: Arial, Helvetica, sans-serif;
+  --headline: var(--font-industrial-display), "Bahnschrift Condensed", "Arial Narrow", sans-serif;
+  --body: var(--font-technical-sans), Bahnschrift, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); overflow-x: hidden; }
+body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); font-weight: 500; letter-spacing: .01em; overflow-x: hidden; }
 body.menu-lock { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; }
@@ -53,6 +53,28 @@ img { max-width: 100%; }
 .menu-toggle { display: none; width: 46px; height: 46px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .menu-toggle span { display: block; width: 25px; height: 2px; margin: 7px auto; background: white; transition: transform .2s ease; }
 .mobile-nav { display: none; }
+
+.desktop-nav a,
+.header-cta,
+.button,
+.eyebrow,
+.section-kicker,
+.location-line,
+.trust-item strong,
+.text-link,
+.service-copy a,
+.gallery-number,
+.gallery-label small,
+.contact-facts span,
+.estimate-form label,
+.footer-label,
+.footer-grid nav a,
+.footer-link,
+.footer-phone,
+.footer-bottom,
+.mobile-action-bar a {
+  font-family: var(--headline);
+}
 
 .button { min-height: 54px; padding: 0 25px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 26px; cursor: pointer; font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
 .button:hover { transform: translateY(-2px); }

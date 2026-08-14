@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { Barlow_Condensed, Rajdhani } from "next/font/google";
 import "./globals.css";
+
+const industrialDisplay = Barlow_Condensed({
+  variable: "--font-industrial-display",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  display: "swap",
+});
+
+const technicalSans = Rajdhani({
+  variable: "--font-technical-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -47,7 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${industrialDisplay.variable} ${technicalSans.variable}`}>{children}</body>
     </html>
   );
 }
