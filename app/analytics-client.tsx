@@ -30,7 +30,7 @@ export function AnalyticsEvents() {
       const target = event.target as Element | null;
       const tracked = target?.closest<HTMLElement>("[data-event]");
       const eventName = tracked?.dataset.event as ConversionEvent | undefined;
-      if (eventName) trackConversion(eventName, { link_url: tracked.getAttribute("href") ?? undefined });
+      if (eventName) trackConversion(eventName, { link_url: tracked?.getAttribute("href") ?? undefined });
     };
     document.addEventListener("click", handleClick);
     return () => document.removeEventListener("click", handleClick);

@@ -1,8 +1,7 @@
-import { siteEnv } from "@/db/bindings";
-
-export const runtime = "edge";
+import { getSiteEnv } from "@/db/bindings";
 
 export async function GET() {
+  const siteEnv = await getSiteEnv();
   if (!siteEnv.INDEXNOW_KEY) return new Response("Not found", { status: 404 });
   return new Response(siteEnv.INDEXNOW_KEY, {
     headers: {

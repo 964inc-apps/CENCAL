@@ -7,10 +7,13 @@
   },
   "scripts": {
     "dev": "vinext dev",
-    "build": "vinext build",
+    "dev:next": "next dev",
+    "build": "next build",
+    "build:sites": "vinext build",
     "db:generate": "drizzle-kit generate",
-    "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "start": "next start",
+    "start:sites": "vinext start",
+    "test": "npm run build:sites && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {

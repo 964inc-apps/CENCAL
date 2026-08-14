@@ -1,8 +1,7 @@
-import { siteEnv } from "@/db/bindings";
-
-export const runtime = "edge";
+import { getSiteEnv } from "@/db/bindings";
 
 export async function POST(request: Request) {
+  const siteEnv = await getSiteEnv();
   const secret = siteEnv.INDEXNOW_WEBHOOK_SECRET;
   const key = siteEnv.INDEXNOW_KEY;
   if (!secret || !key || request.headers.get("authorization") !== `Bearer ${secret}`) {
