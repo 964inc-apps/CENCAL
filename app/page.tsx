@@ -1,5 +1,8 @@
 import Image from "next/image";
 import { EstimateForm, MobileActionBar, SiteHeader } from "./site-client";
+import { SiteFooter } from "./site-footer";
+import { businessJsonLd } from "./lib/site-content";
+import { headers } from "next/headers";
 
 const services = [
   {
@@ -9,6 +12,7 @@ const services = [
     image: "/images/cencal/body-assessment.jpg",
     alt: "Collision damage being assessed at CEN CAL Collision",
     position: "center 58%",
+    href: "/services/collision-repair",
   },
   {
     number: "02",
@@ -17,6 +21,7 @@ const services = [
     image: "/images/cencal/service-truck.jpg",
     alt: "Utility truck body work at the CEN CAL shop",
     position: "center 54%",
+    href: "/services/auto-body-repair",
   },
   {
     number: "03",
@@ -25,14 +30,16 @@ const services = [
     image: "/images/cencal/paint-refinishing.jpg",
     alt: "Technician refinishing a blue vehicle in the CEN CAL paint booth",
     position: "center 63%",
+    href: "/services/paint-refinishing",
   },
   {
     number: "04",
-    title: "Frame & Structural",
-    description: "Measured structural and framework repairs aligned to the vehicle’s repair requirements.",
+    title: "Dent & Panel Repair",
+    description: "Careful assessment and repair planning for dents, creases, and damaged exterior panels.",
     image: "/images/cencal/paint-booth.jpg",
     alt: "Vehicle prepared for repair inside the CEN CAL paint booth",
     position: "center 56%",
+    href: "/services/dent-panel-repair",
   },
   {
     number: "05",
@@ -41,6 +48,7 @@ const services = [
     image: "/images/cencal/finished-silverado.jpg",
     alt: "Finished silver Chevrolet truck outside CEN CAL Collision",
     position: "center 58%",
+    href: "/services/insurance-claims",
   },
 ];
 
@@ -97,28 +105,11 @@ function SectionHeading({ kicker, title, copy, inverse = false }: { kicker: stri
   );
 }
 
-export default function Home() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "AutoBodyShop",
-    name: "CEN CAL Collision",
-    telephone: "+1-209-894-3889",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "305 S First Street",
-      addressLocality: "Patterson",
-      addressRegion: "CA",
-      postalCode: "95363",
-      addressCountry: "US",
-    },
-    openingHoursSpecification: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((day) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: `https://schema.org/${day}`,
-      opens: "08:00",
-      closes: "17:00",
-    })),
-    sameAs: ["https://www.instagram.com/cencalcollision/"],
-  };
+export default async function Home() {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
+  const origin = `${host.includes("localhost") ? "http" : "https"}://${host}`;
+  const jsonLd = businessJsonLd(origin);
 
   return (
     <>
@@ -131,7 +122,7 @@ export default function Home() {
             <h1 id="hero-title"><span>Collision Repair</span><span>Done Right.</span></h1>
             <p className="hero-copy">Professional auto body repair, refinishing, and collision service from a local Patterson shop focused on quality workmanship.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#estimate">Get an estimate <span aria-hidden="true">↗</span></a>
+              <a className="button button-primary" href="/estimate">Get an estimate <span aria-hidden="true">↗</span></a>
               <a className="button button-secondary" href="#work">View our work <span aria-hidden="true">↓</span></a>
             </div>
             <p className="location-line">305 S First Street, Patterson</p>
@@ -165,7 +156,7 @@ export default function Home() {
                   <div className="service-copy">
                     <h3>{service.title}</h3>
                     <p>{service.description}</p>
-                    <a href="#estimate" aria-label={`Request an estimate for ${service.title}`}>Start your estimate <span aria-hidden="true">↗</span></a>
+                    <a href={service.href} aria-label={`Learn about ${service.title}`}>View service <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
               ))}
@@ -181,7 +172,7 @@ export default function Home() {
             </div>
             <div className="gallery-grid">
               {gallery.map((item, index) => (
-                <a className={`gallery-item ${item.className}`} href={item.href} target="_blank" rel="noopener noreferrer" key={item.image}>
+                <a className={`gallery-item ${item.className}`} data-event="instagram_click" href={item.href} target="_blank" rel="noopener noreferrer" key={item.image}>
                   <Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, 50vw" style={{ objectPosition: item.position }} />
                   <span className="gallery-number">CEN CAL / {String(index + 1).padStart(2, "0")}</span>
                   <span className="gallery-label"><strong>{item.label}</strong><small>View project ↗</small></span>
@@ -190,7 +181,7 @@ export default function Home() {
             </div>
             <div className="work-footer">
               <p>See current repairs, shop updates, and completed vehicles.</p>
-              <a className="button button-secondary" href="https://www.instagram.com/cencalcollision/" target="_blank" rel="noopener noreferrer">View @cencalcollision <span aria-hidden="true">↗</span></a>
+              <a className="button button-secondary" data-event="instagram_click" href="https://www.instagram.com/cencalcollision/" target="_blank" rel="noopener noreferrer">View @cencalcollision <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </section>
@@ -234,7 +225,7 @@ export default function Home() {
             <h2>Need collision repair?</h2>
             <p>Start with CEN CAL Collision in Patterson.</p>
             <div>
-              <a className="button button-primary" href="#contact-form">Get an estimate <span aria-hidden="true">↗</span></a>
+              <a className="button button-primary" href="/estimate">Get an estimate <span aria-hidden="true">↗</span></a>
               <a className="button button-secondary" href="#contact">Contact us <span aria-hidden="true">↓</span></a>
             </div>
           </div>
@@ -246,10 +237,10 @@ export default function Home() {
               <SectionHeading kicker="Patterson, California" title="Let’s get your repair started." copy="Tell us about your vehicle and the damage. The team can review the basics and help you plan the next step." />
               <div className="contact-facts">
                 <div><span>Visit</span><p>305 S First Street<br />Patterson, CA 95363</p></div>
-                <div><span>Call</span><p><a href="tel:+12098943889">(209) 894-3889</a></p></div>
+                <div><span>Call</span><p><a data-event="call_click" href="tel:+12098943889">(209) 894-3889</a></p></div>
                 <div><span>Hours</span><p>Monday–Friday<br />8:00 AM–5:00 PM</p></div>
               </div>
-              <a className="button button-outline-dark directions-button" href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
+              <a className="button button-outline-dark directions-button" data-event="directions_click" href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
             </div>
             <div className="form-panel" id="contact-form">
               <p className="form-step">Estimate request / 01</p>
@@ -262,27 +253,13 @@ export default function Home() {
             <div className="map-card">
               <Image src="/images/cencal/cencal-logo.jpg" alt="CEN CAL Collision" width={64} height={64} />
               <div><strong>CEN CAL Collision</strong><span>305 S First Street, Patterson</span></div>
-              <a href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer">Directions ↗</a>
+              <a data-event="directions_click" href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer">Directions ↗</a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="page-shell footer-grid">
-          <div className="footer-brand">
-            <Image src="/images/cencal/cencal-logo.jpg" alt="CEN CAL Collision" width={88} height={88} />
-            <p>Professional collision repair.<br />Local Patterson service.</p>
-          </div>
-          <div><span className="footer-label">Navigate</span><nav><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></div>
-          <div><span className="footer-label">Visit</span><p>305 S First Street<br />Patterson, CA 95363</p><a className="footer-link" href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
-          <div><span className="footer-label">Connect</span><a className="instagram-link" href="https://www.instagram.com/cencalcollision/" target="_blank" rel="noopener noreferrer">@cencalcollision</a><a className="footer-phone" href="tel:+12098943889">(209) 894-3889</a></div>
-        </div>
-        <div className="page-shell footer-bottom">
-          <p>© {new Date().getFullYear()} CEN CAL Collision</p>
-          <div><a href="/privacy">Privacy Policy</a><a href="/accessibility">Accessibility</a></div>
-        </div>
-      </footer>
+      <SiteFooter />
       <MobileActionBar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </>

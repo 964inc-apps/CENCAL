@@ -15,9 +15,11 @@ export default function PrivacyPage() {
         <Link href="/">← Back to CEN CAL Collision</Link>
         <h1>Privacy policy</h1>
         <p><strong>Last updated: August 13, 2026</strong></p>
-        <p>This website does not transmit an estimate request automatically. Information entered into the estimate form stays in your browser until you choose to send the prepared details by text or contact CEN CAL Collision by phone.</p>
+        <p>The dedicated estimate form transmits the contact, vehicle, damage, insurance, and photo information you choose to submit so CEN CAL Collision can review and respond to your request. The shorter homepage form only prepares details for you to send by text or discuss by phone.</p>
         <h2>Information you choose to share</h2>
-        <p>If you call, text, or otherwise contact CEN CAL Collision, the shop may receive the contact, vehicle, damage, and photo information you provide. That information is used to respond to your inquiry and support the repair process.</p>
+        <p>If you submit the estimate form, call, text, or otherwise contact CEN CAL Collision, the shop may receive the contact, vehicle, damage, claim, and photo information you provide. That information is used to respond to your inquiry and support the repair process. Estimate photos are stored privately and are not presented through a public website gallery.</p>
+        <h2>Photo guidance</h2>
+        <p>Upload only vehicle-damage photos needed for the estimate request. Do not include people, insurance cards, registration documents, license records, financial information, or other sensitive documents in an image.</p>
         <h2>Third-party services</h2>
         <p>The site links to Google Maps, Instagram, and public review sources. Those services apply their own privacy policies when you visit them.</p>
         <h2>Questions</h2>

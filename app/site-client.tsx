@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { trackConversion } from "./analytics-client";
 
 const phoneDisplay = "(209) 894-3889";
 const phoneHref = "+12098943889";
@@ -35,34 +37,34 @@ export function SiteHeader() {
 
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""} ${open ? "menu-open" : ""}`}>
-      <a className="brand" href="#home" aria-label="CEN CAL Collision home" onClick={close}>
+      <Link className="brand" href="/" aria-label="CEN CAL Collision home" onClick={close}>
         <Image src="/images/cencal/cencal-logo.jpg" alt="CEN CAL Collision" width={58} height={58} priority />
         <span><strong>CEN CAL</strong><small>Collision</small></span>
-      </a>
+      </Link>
 
       <nav className="desktop-nav" aria-label="Primary navigation">
-        <a href="#services">Services</a>
-        <a href="#work">Our Work</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <Link href="/#services">Services</Link>
+        <Link href="/#work">Our Work</Link>
+        <Link href="/#about">About</Link>
+        <Link href="/#contact">Contact</Link>
       </nav>
 
-      <a className="header-cta" href="#estimate">Get an estimate <span aria-hidden="true">↗</span></a>
+      <a className="header-cta" href="/estimate">Get an estimate <span aria-hidden="true">↗</span></a>
       <button className="menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
         <span /><span />
       </button>
 
       <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation">
         {[
-          ["Services", "services"],
-          ["Our Work", "work"],
-          ["About", "about"],
-          ["Contact", "contact"],
+          ["Services", "/#services"],
+          ["Our Work", "/#work"],
+          ["About", "/#about"],
+          ["Contact", "/#contact"],
         ].map(([label, target]) => (
-          <a key={label} href={`#${target}`} onClick={close}>{label}<span>↗</span></a>
+          <a key={label} href={target} onClick={close}>{label}<span>↗</span></a>
         ))}
         <div className="mobile-nav-contact">
-          <a href={`tel:${phoneHref}`}>{phoneDisplay}</a>
+          <a data-event="call_click" href={`tel:${phoneHref}`}>{phoneDisplay}</a>
           <p>305 S First Street<br />Patterson, CA 95363</p>
         </div>
       </nav>
@@ -122,6 +124,7 @@ export function EstimateForm() {
     window.setTimeout(() => {
       setDetails(nextDetails);
       setStatus("success");
+      trackConversion("contact_submit", { form: "homepage_quick_estimate" });
     }, 650);
   };
 
@@ -162,9 +165,9 @@ export function EstimateForm() {
 export function MobileActionBar() {
   return (
     <nav className="mobile-action-bar" aria-label="Quick actions">
-      <a href={`tel:${phoneHref}`}><span aria-hidden="true">☎</span>Call</a>
-      <a className="mobile-estimate" href="#estimate"><span aria-hidden="true">↗</span>Estimate</a>
-      <a href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⌖</span>Directions</a>
+      <a data-event="call_click" href={`tel:${phoneHref}`}><span aria-hidden="true">☎</span>Call</a>
+      <a className="mobile-estimate" href="/estimate"><span aria-hidden="true">↗</span>Estimate</a>
+      <a data-event="directions_click" href="https://www.google.com/maps/dir/?api=1&destination=305+S+First+Street+Patterson+CA+95363" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⌖</span>Directions</a>
     </nav>
   );
 }

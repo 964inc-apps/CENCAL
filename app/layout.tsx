@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { AnalyticsEvents } from "./analytics-client";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,9 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [{ url: socialImage, width: 1732, height: 909, alt: "CEN CAL Collision — Collision repair done right in Patterson, California" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [socialImage] },
+    verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
     other: {
       "geo.region": "US-CA",
       "geo.placename": "Patterson",
+      ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
     },
   };
 }
@@ -47,7 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><AnalyticsEvents />{children}</body>
     </html>
   );
 }
